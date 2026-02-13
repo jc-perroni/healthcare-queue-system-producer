@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>com.health</groupId>
 	<artifactId>sus.fiap.producer</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>1.0.0</version>
 	<name>sus.fiap.producer</name>
 	<description>Producer do Sistema de Fila Inteligente</description>
 	<url/>
