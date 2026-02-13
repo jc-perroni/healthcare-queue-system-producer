@@ -1,0 +1,10 @@
+package com.health.sus.fiap.producer.events;
+
+public enum EventType {
+	MEDICO_ENTRA_NO_PONTO,
+	RETIRADA_DE_SENHA,
+	ATENDIMENTO_FINALIZADO,
+	SENHA_EXPIRADA,
+	MEDICO_SAI_DO_PONTO,
+	SENHA_PRIORIZADA
+}
