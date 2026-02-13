@@ -2,6 +2,7 @@ package com.health.sus.fiap.producer.sequence;
 
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.dao.DataAccessException;
 
 @Service
 public class RedisSequenceService {
@@ -15,20 +16,28 @@ public class RedisSequenceService {
 	}
 
 	public long nextSenhaNumero() {
-		Long next = redis.opsForValue().increment(KEY_SENHA_SEQ_FALLBACK);
-		if (next == null) {
-			throw new IllegalStateException("Não foi possível gerar a sequência de senha no Redis");
+		try {
+			Long next = redis.opsForValue().increment(KEY_SENHA_SEQ_FALLBACK);
+			if (next == null) {
+				throw new SenhaSequenceUnavailableException("Não foi possível gerar a sequência de senha no Redis");
+			}
+			return next;
+		} catch (DataAccessException e) {
+			throw new SenhaSequenceUnavailableException("Redis indisponível para gerar a sequência de senha", e);
 		}
-		return next;
 	}
 
 	public long nextSenhaNumero(String unidadeAtendimento) {
 		String unidadeKey = normalizeUnidadeAtendimento(unidadeAtendimento);
-		Long next = redis.opsForValue().increment(KEY_SENHA_SEQ_PREFIX + unidadeKey);
-		if (next == null) {
-			throw new IllegalStateException("Não foi possível gerar a sequência de senha no Redis");
+		try {
+			Long next = redis.opsForValue().increment(KEY_SENHA_SEQ_PREFIX + unidadeKey);
+			if (next == null) {
+				throw new SenhaSequenceUnavailableException("Não foi possível gerar a sequência de senha no Redis");
+			}
+			return next;
+		} catch (DataAccessException e) {
+			throw new SenhaSequenceUnavailableException("Redis indisponível para gerar a sequência de senha", e);
 		}
-		return next;
 	}
 
 	private static String normalizeUnidadeAtendimento(String unidadeAtendimento) {

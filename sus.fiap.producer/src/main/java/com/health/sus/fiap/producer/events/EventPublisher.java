@@ -4,6 +4,8 @@ import com.health.sus.fiap.producer.config.AppKafkaProperties;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.concurrent.TimeUnit;
+
 @Service
 public class EventPublisher {
 	private final KafkaTemplate<String, Object> kafkaTemplate;
@@ -15,6 +17,12 @@ public class EventPublisher {
 	}
 
 	public void publish(String key, KafkaEvent<?> event) {
-		kafkaTemplate.send(kafkaProperties.getTopicEvents(), key, event);
+		try {
+			kafkaTemplate
+					.send(kafkaProperties.getTopicEvents(), key, event)
+					.get(30, TimeUnit.SECONDS);
+		} catch (Exception e) {
+			throw new IllegalStateException("Falha ao publicar evento no Kafka. type=" + event.type() + ", topic=" + kafkaProperties.getTopicEvents(), e);
+		}
 	}
 }
